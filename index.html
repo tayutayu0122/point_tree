@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>ポイの木</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #f1ffcf;
+      padding: 20px;
+    }
+
+    .children {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .child-button {
+      padding: 10px 16px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: #dedede;
+    }
+
+    .child-button.active {
+      background: #4caf50;
+      color: white;
+      font-weight: bold;
+      transform: scale(1.10);
+    }
+
+    .point {
+        font-size: 80px;
+        margin: 30px 0;
+        font-weight: bold;
+        color: #000000;
+    }
+
+   .controls button {
+        font-size: 28px;
+        padding: 30px 40px;
+        margin: 15px;
+        border-radius: 25px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .plus {
+      background: #2196f3;
+      color: white;
+    }
+
+    .minus {
+      background: #f44336;
+      color: white;
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ポイの木</h1>
+
+  <!-- 子ども選択 -->
+  <div class="children">
+    <button class="child-button" onclick="selectChild('A')">Ａくん</button>
+    <button class="child-button" onclick="selectChild('B')">Ｂくん</button>
+    <button class="child-button" onclick="selectChild('C')">Ｃくん</button>
+  </div>
+
+  <!-- ポイント表示 -->
+  <div>
+    <div id="childName"></div>
+    <div class="point" id="point">0 pt</div>
+  </div>
+
+  <!-- 操作ボタン -->
+  <div class="controls">
+    <button class="plus" onclick="changePoint(10)">＋10</button>
+    <button class="minus" onclick="changePoint(-10)">−10</button>
+  </div>
+
+  <script>
+    // 初期データ
+    let data = {
+      A: { point: 0 },
+      B: { point: 0 },
+      C: { point: 0 }
+    };
+
+    let currentChild = 'A';
+
+    // 保存データを読み込む
+    function loadData() {
+      const saved = localStorage.getItem('kidsPointData');
+      if (saved) {
+        data = JSON.parse(saved);
+      }
+    }
+
+    // 保存する
+    function saveData() {
+      localStorage.setItem('kidsPointData', JSON.stringify(data));
+    }
+
+    // 子どもを選ぶ
+    function selectChild(child) {
+      currentChild = child;
+      updateDisplay();
+      updateButtons();
+    }
+
+    // ポイントを増減
+    function changePoint(amount) {
+      data[currentChild].point += amount;
+      if (data[currentChild].point < 0) {
+        data[currentChild].point = 0;
+      }
+      saveData();
+      updateDisplay();
+    }
+
+    // 画面更新
+    function updateDisplay() {
+      document.getElementById('childName').textContent =
+        currentChild + 'くんのポイント';
+      document.getElementById('point').textContent =
+        data[currentChild].point + ' pt';
+    }
+
+    // 選択中ボタンを強調
+    function updateButtons() {
+      const buttons = document.querySelectorAll('.child-button');
+      buttons.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.startsWith(currentChild)) {
+          btn.classList.add('active');
+        }
+      });
+    }
+
+    // 初期処理
+    loadData();
+    updateDisplay();
+    updateButtons();
+  </script>
+
+</body>
+</html>
